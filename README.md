@@ -15,7 +15,8 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 | `app.py` | Aplikasi Streamlit — ketik komentar, dapat label sentimen |
 | `train_model.py` | Latih model final, menghasilkan `model_svm.pkl` + `tfidf_vectorizer.pkl` |
 | `requirements.txt` | Dependensi Python aplikasi |
-| `Eksperimen_SVM_LOPO_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen (LOPO, 3 model + baseline) |
+| `Eksperimen_SVM_LOPO_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen LOPO (percobaan awal, tidak lagi dipakai laporan) |
+| `Eksperimen_SVM_80_20_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen 80:20 (E04 — yang dipakai laporan) |
 | `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189) |
 | `model_svm.pkl` (~118 KB) | Model SVM final — upload via web GitHub (lihat catatan) |
 | `tfidf_vectorizer.pkl` (~197 KB) | Vectorizer TF-IDF final — upload via web GitHub (lihat catatan) |
@@ -34,13 +35,16 @@ upload manual lewat tombol **Add file → Upload files** di halaman repo
 
 ## Evaluasi (jujur)
 
-Angka evaluasi berasal dari eksperimen leave-one-platform-out (LOPO), **bukan**
-dari model final aplikasi ini:
+Angka evaluasi berasal dari eksperimen split 80:20 (stratified, seed 42;
+test n=188), **bukan** dari model final aplikasi ini:
 
-- **SVM macro-F1 keseluruhan: 0,4966** (rata-rata per platform 0,4799)
-- Logistic Regression (pembanding): 0,4811
+- **Logistic Regression macro-F1: 0,4873** (terbaik)
+- Naive Bayes: 0,4812; SVM: 0,4732
 - Training accuracy model final (0,9979) **bukan** hasil evaluasi — model diuji
   pada data latihnya sendiri.
+
+Eksperimen sebelumnya (LOPO) memberi SVM 0,4966 — sudah tidak dipakai di
+laporan.
 
 ## Keterbatasan
 
@@ -48,8 +52,8 @@ dari model final aplikasi ini:
   VADER dan GEMMA hanya sepakat 45,6% pada dataset ini — belum ada jawaban
   benar (ground truth) independen; pilihannya: pakai label GEMMA atau anotasi
   manual 100–200 komentar.
-- Kelas **Netral paling sulit**: dari 239 komentar Netral, SVM hanya benar
-  mengenali 75.
+- Kelas **Netral paling sulit**: pada test set 80:20, dari 48 komentar Netral,
+  SVM hanya benar mengenali 10.
 - VADER bekerja pada teks terjemahan Inggris, jadi nuansa bahasa Indonesia
   bisa hilang.
 - Teks ketikan di aplikasi hanya dibersihkan ringan (huruf kecil, hapus
