@@ -1,0 +1,89 @@
+# Analisis Sentimen Komentar tentang Kasus Korupsi Pertamina
+
+Tugas Besar NLP Kelompok 6 (STT Cipasung) — membandingkan kinerja **VADER**
+(leksikon) dan **Machine Learning (TF-IDF + SVM)** dalam mengklasifikasikan
+sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
+**Netral**, atau **Negatif**.
+
+- **Repo:** https://github.com/mulyana10223012-sudo/analisis-sentimen-korupsi-pertamina
+- **Aplikasi online (Streamlit):** _(diisi setelah deploy)_
+
+## Isi repo
+
+| File | Keterangan |
+| --- | --- |
+| `app.py` | Aplikasi Streamlit — ketik komentar, dapat label sentimen |
+| `train_model.py` | Latih model final, menghasilkan `model_svm.pkl` + `tfidf_vectorizer.pkl` |
+| `requirements.txt` | Dependensi Python aplikasi |
+| `Eksperimen_SVM_LOPO_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen (LOPO, 3 model + baseline) |
+| `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189) |
+| `model_svm.pkl` (~118 KB) | Model SVM final — upload via web GitHub (lihat catatan) |
+| `tfidf_vectorizer.pkl` (~197 KB) | Vectorizer TF-IDF final — upload via web GitHub (lihat catatan) |
+
+Catatan: kedua file `.pkl` tidak ikut commit pertama karena format biner —
+upload manual lewat tombol **Add file → Upload files** di halaman repo
+(drag-and-drop, langsung jadi).
+
+## Model
+
+- **TF-IDF** (ngram 1–2, max_features 5000) + **LinearSVC (C=1,0)**
+- Dilatih pada **seluruh 939 komentar** (setelah buang 13 duplikat dari 952 komentar
+  YouTube 546, Instagram 217, Reddit 189) dengan label **VADER**.
+- File model: `model_svm.pkl` (~118 KB), `tfidf_vectorizer.pkl` (~197 KB) —
+  keduanya di bawah batas 25 MB GitHub. Dibuat oleh `train_model.py`.
+
+## Evaluasi (jujur)
+
+Angka evaluasi berasal dari eksperimen leave-one-platform-out (LOPO), **bukan**
+dari model final aplikasi ini:
+
+- **SVM macro-F1 keseluruhan: 0,4966** (rata-rata per platform 0,4799)
+- Logistic Regression (pembanding): 0,4811
+- Training accuracy model final (0,9979) **bukan** hasil evaluasi — model diuji
+  pada data latihnya sendiri.
+
+## Keterbatasan
+
+- Model dilatih pada **label VADER** (pelabel otomatis), bukan label manusia.
+  VADER dan GEMMA hanya sepakat 45,6% pada dataset ini — belum ada jawaban
+  benar (ground truth) independen; pilihannya: pakai label GEMMA atau anotasi
+  manual 100–200 komentar.
+- Kelas **Netral paling sulit**: dari 239 komentar Netral, SVM hanya benar
+  mengenali 75.
+- VADER bekerja pada teks terjemahan Inggris, jadi nuansa bahasa Indonesia
+  bisa hilang.
+- Teks ketikan di aplikasi hanya dibersihkan ringan (huruf kecil, hapus
+  URL/mention/tanda baca). Saat pelatihan, teks sudah dinormalisasi penuh
+  (termasuk normalisasi slang), jadi prediksi pada teks baru bisa sedikit
+  berbeda dari teks latih.
+
+## Cara jalan lokal
+
+```bash
+# 1. (Sekali saja) latih model — menghasilkan model_svm.pkl + tfidf_vectorizer.pkl
+python train_model.py
+
+# 2. Install dependensi
+pip install -r requirements.txt
+
+# 3. Jalankan aplikasi
+streamlit run app.py
+```
+
+Buka `http://localhost:8501` di browser.
+
+## Cara deploy ke Streamlit Cloud dari GitHub
+
+1. Pastikan semua file sudah ada di repo ini, termasuk kedua file `.pkl`.
+2. Buka [share.streamlit.io](https://share.streamlit.io) → **Create app** →
+   pilih repo `mulyana10223012-sudo/analisis-sentimen-korupsi-pertamina`,
+   branch `main`, dan file utama `app.py` → **Deploy**.
+3. Salin tautan aplikasi yang aktif ke bagian atas README ini dan ke Bab VI laporan.
+
+## Langkah berikutnya
+
+- [ ] Upload `model_svm.pkl` + `tfidf_vectorizer.pkl` lewat web GitHub
+- [ ] Deploy ke Streamlit Cloud, salin tautan aplikasi
+- [ ] Keputusan ground truth (label GEMMA vs anotasi manual) — bila berubah,
+      latih ulang model dan perbarui angka evaluasi di laporan.
+- [ ] Tangkapan layar aplikasi untuk Gambar 13–14 laporan.
