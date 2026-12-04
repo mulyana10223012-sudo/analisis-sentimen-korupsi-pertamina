@@ -6,7 +6,7 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 **Netral**, atau **Negatif**.
 
 - **Repo:** https://github.com/mulyana10223012-sudo/analisis-sentimen-korupsi-pertamina
-- **Aplikasi online (Streamlit):** _(diisi setelah deploy)_
+- **Aplikasi online (Streamlit):** https://zpdsz547fhdukubqxv93tx.streamlit.app/
 
 ## Isi repo
 
@@ -82,8 +82,8 @@ Buka `http://localhost:8501` di browser.
 
 ## Langkah berikutnya
 
-- [ ] Upload `model_svm.pkl` + `tfidf_vectorizer.pkl` lewat web GitHub
-- [ ] Deploy ke Streamlit Cloud, salin tautan aplikasi
+- [x] Upload `model_svm.pkl` + `tfidf_vectorizer.pkl` lewat web GitHub
+- [x] Deploy ke Streamlit Cloud: https://zpdsz547fhdukubqxv93tx.streamlit.app/
 - [ ] Keputusan ground truth (label GEMMA vs anotasi manual) — bila berubah,
       latih ulang model dan perbarui angka evaluasi di laporan.
 - [ ] Tangkapan layar aplikasi untuk Gambar 13–14 laporan.
