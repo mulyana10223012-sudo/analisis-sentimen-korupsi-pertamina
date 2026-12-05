@@ -13,6 +13,7 @@ import re
 from collections import Counter
 
 import joblib
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -150,6 +151,25 @@ def kata_terbanyak(daftar_teks, n=10):
     )
 
 
+def fitur_tfidf_teratas(daftar_teks, vec, n=10):
+    """Fitur TF-IDF dengan bobot total terbesar pada daftar komentar,
+    memakai vectorizer model yang sudah dilatih."""
+    bersih = [bersihkan_teks(str(teks)) for teks in daftar_teks]
+    bersih = [teks for teks in bersih if teks]
+    if not bersih:
+        return pd.DataFrame(columns=["fitur", "bobot_tfidf"])
+    X = vec.transform(bersih)
+    total = np.asarray(X.sum(axis=0)).ravel()
+    fitur = vec.get_feature_names_out()
+    urutan = total.argsort()[::-1][:n]
+    return pd.DataFrame(
+        {
+            "fitur": [fitur[i] for i in urutan],
+            "bobot_tfidf": [round(float(total[i]), 3) for i in urutan],
+        }
+    )
+
+
 @st.cache_resource
 def muat_model():
     model = joblib.load(os.path.join(BASE, "model_svm.pkl"))
@@ -166,11 +186,12 @@ st.write(
     "(Tugas Besar NLP Kelompok 6, STT Cipasung)."
 )
 
-st.subheader("Import Dataset untuk Prediksi Massal")
+st.subheader("Tahap 1: Import Dataset")
 st.write(
-    "Upload file CSV berisi banyak komentar, lalu aplikasi memprediksi "
-    "semuanya sekaligus memakai model yang sama. File cukup punya satu "
-    "kolom berisi komentar, misalnya kolom bernama `komentar` atau `text`. "
+    "Alurnya mengikuti tahapan NLP: import dataset, preprocessing, "
+    "representasi TF-IDF, lalu prediksi massal. Upload file CSV berisi "
+    "banyak komentar — file cukup punya satu kolom berisi komentar, "
+    "misalnya kolom bernama `komentar` atau `text`. "
     "Tidak punya file? Pakai dataset contoh bawaan (952 komentar)."
 )
 kolom_tombol1, kolom_tombol2 = st.columns(2)
@@ -225,16 +246,46 @@ if df_dataset is not None:
             options=list(df_dataset.columns),
             index=list(df_dataset.columns).index(tebakan),
         )
-        with st.expander("Lihat contoh hasil pembersihan teks (preprocessing)"):
-            contoh_bersih = df_dataset[kolom_teks].fillna("").astype(str).head(5)
-            st.dataframe(
-                pd.DataFrame(
-                    {
-                        "sebelum": contoh_bersih.values,
-                        "sesudah": contoh_bersih.apply(bersihkan_teks).values,
-                    }
-                )
+        st.subheader("Tahap 2: Preprocessing")
+        st.write(
+            "Komentar dibersihkan dulu: huruf kecil, URL dan mention "
+            "dihapus, tanda baca berlebih dibuang, spasi dirapikan. "
+            "Hasil bersih inilah yang masuk ke tahap berikutnya."
+        )
+        teks_kolom = df_dataset[kolom_teks].fillna("").astype(str)
+        teks_bersih = teks_kolom.apply(bersihkan_teks)
+        st.write(
+            f"Komentar kosong: **{int((teks_kolom.str.strip() == '').sum())}** "
+            f"dari {len(df_dataset)} baris. Rata-rata kata per komentar: "
+            f"**{teks_kolom.str.split().str.len().mean():.1f}** sebelum, "
+            f"**{teks_bersih.str.split().str.len().mean():.1f}** sesudah dibersihkan."
+        )
+        st.dataframe(
+            pd.DataFrame(
+                {
+                    "sebelum": teks_kolom.head(5).values,
+                    "sesudah": teks_bersih.head(5).values,
+                }
             )
+        )
+        st.subheader("Tahap 3: Representasi TF-IDF")
+        st.write(
+            "Teks bersih diubah menjadi angka dengan TF-IDF "
+            "(ngram 1–2, maksimal 5.000 fitur) memakai vectorizer yang "
+            "sama dengan saat model dilatih. Fitur dengan bobot terbesar "
+            "pada dataset ini:"
+        )
+        model, vec = muat_model()
+        fitur = fitur_tfidf_teratas(
+            teks_kolom.head(MAKS_BARIS_MASSAL), vec
+        )
+        if not fitur.empty:
+            st.bar_chart(fitur.set_index("fitur"))
+        st.subheader("Tahap 4: Prediksi Massal")
+        st.write(
+            "Terakhir, model SVM membaca representasi TF-IDF tiap komentar "
+            "dan memprediksi sentimennya sekaligus."
+        )
         df_proses = df_dataset
         if len(df_dataset) > MAKS_BARIS_MASSAL:
             st.warning(
@@ -301,7 +352,12 @@ if df_dataset is not None:
                 mime="text/csv",
             )
 
-st.subheader("Prediksi Satu Komentar")
+st.subheader("Coba Sendiri: Prediksi Satu Komentar")
+st.write(
+    "Tahapan yang sama dalam versi singkat: tulis satu komentar, "
+    "aplikasi membersihkannya, mengubahnya ke TF-IDF, lalu memprediksi "
+    "sentimennya."
+)
 if "teks_input" not in st.session_state:
     st.session_state.teks_input = ""
 
