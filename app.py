@@ -227,6 +227,7 @@ st.write(
 )
 
 st.subheader("Tahap 1: Import Dataset")
+st.caption("Penanggung jawab: Anggota 1 — Data & Preprocessing (Sinta Nur Fauziah)")
 st.write(
     "Alurnya mengikuti judul penelitian: import dataset, preprocessing, "
     "VADER (leksikon), representasi TF-IDF, lalu prediksi Machine "
@@ -288,6 +289,7 @@ if df_dataset is not None:
             index=list(df_dataset.columns).index(tebakan),
         )
         st.subheader("Tahap 2: Preprocessing")
+        st.caption("Penanggung jawab: Anggota 1 — Data & Preprocessing (Sinta Nur Fauziah)")
         st.write(
             "Komentar dibersihkan dulu: huruf kecil, URL dan mention "
             "dihapus, tanda baca berlebih dibuang, spasi dirapikan. "
@@ -310,6 +312,7 @@ if df_dataset is not None:
             )
         )
         st.subheader("Tahap 3: VADER (Leksikon)")
+        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
         kolom_vader = (
             "translated_comment"
             if "translated_comment" in df_dataset.columns
@@ -350,6 +353,7 @@ if df_dataset is not None:
             )
         )
         st.subheader("Tahap 4: Representasi TF-IDF")
+        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
         st.write(
             "Teks bersih diubah menjadi angka dengan TF-IDF "
             "(ngram 1–2, maksimal 5.000 fitur) memakai vectorizer yang "
@@ -363,6 +367,7 @@ if df_dataset is not None:
         if not fitur.empty:
             st.bar_chart(fitur.set_index("fitur"))
         st.subheader("Tahap 5: Prediksi Machine Learning & Perbandingan")
+        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
         st.write(
             "Terakhir, model SVM membaca representasi TF-IDF tiap komentar "
             "dan memprediksi sentimennya sekaligus, lalu hasilnya "
@@ -462,6 +467,7 @@ if df_dataset is not None:
             )
 
 st.subheader("Coba Sendiri: Prediksi Satu Komentar")
+st.caption("Aplikasi & deployment: Anggota 3 — Deployment (Mulyana)")
 st.write(
     "Tahapan yang sama dalam versi singkat: tulis satu komentar, "
     "aplikasi membersihkannya, mengubahnya ke TF-IDF, lalu memprediksi "
