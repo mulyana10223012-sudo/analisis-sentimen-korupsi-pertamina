@@ -12,7 +12,7 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 
 | File | Keterangan |
 | --- | --- |
-| `app.py` | Aplikasi Streamlit — ketik komentar, dapat label sentimen |
+| `app.py` | Aplikasi Streamlit — ketik komentar atau import dataset CSV untuk prediksi massal, dapat label sentimen |
 | `train_model.py` | Latih model final, menghasilkan `model_svm.pkl` + `tfidf_vectorizer.pkl` |
 | `requirements.txt` | Dependensi Python aplikasi |
 | `Eksperimen_SVM_LOPO_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen LOPO (percobaan awal, tidak lagi dipakai laporan) |
@@ -32,6 +32,17 @@ upload manual lewat tombol **Add file → Upload files** di halaman repo
   YouTube 546, Instagram 217, Reddit 189) dengan label **VADER**.
 - File model: `model_svm.pkl` (~118 KB), `tfidf_vectorizer.pkl` (~197 KB) —
   keduanya di bawah batas 25 MB GitHub. Dibuat oleh `train_model.py`.
+
+## Fitur aplikasi
+
+- **Prediksi satu komentar** — ketik komentar, dapat label sentimen dan skor
+  model per kelas. Ada 3 tombol contoh komentar asli dari dataset.
+- **Import dataset untuk prediksi massal** — upload file CSV berisi banyak
+  komentar (pemisah koma/titik koma/tab ditebak otomatis), pilih kolom yang
+  berisi komentar, lalu aplikasi memprediksi semuanya sekaligus, menampilkan
+  ringkasan jumlah Positif/Netral/Negative, dan hasilnya bisa di-download
+  sebagai CSV. Template CSV bisa di-download dari aplikasi. Maksimal 5.000
+  baris pertama yang diprediksi; baris berkomentar kosong dilewati.
 
 ## Evaluasi (jujur)
 
