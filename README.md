@@ -35,14 +35,17 @@ upload manual lewat tombol **Add file → Upload files** di halaman repo
 
 ## Fitur aplikasi
 
+- **Import dataset untuk prediksi massal** (bagian pertama aplikasi) — upload
+  file CSV berisi banyak komentar (pemisah koma/titik koma/tab ditebak
+  otomatis) atau pakai dataset contoh bawaan 952 komentar, pilih kolom yang
+  berisi komentar, lihat contoh hasil pembersihan teks, lalu aplikasi
+  memprediksi semuanya sekaligus. Hasilnya: ringkasan jumlah + persen
+  Positif/Netral/Negative, kata yang paling sering muncul, tabel hasil yang
+  bisa difilter per sentimen, dan download hasil sebagai CSV. Template CSV
+  bisa di-download dari aplikasi. Maksimal 5.000 baris pertama yang
+  diprediksi; baris berkomentar kosong dilewati.
 - **Prediksi satu komentar** — ketik komentar, dapat label sentimen dan skor
   model per kelas. Ada 3 tombol contoh komentar asli dari dataset.
-- **Import dataset untuk prediksi massal** — upload file CSV berisi banyak
-  komentar (pemisah koma/titik koma/tab ditebak otomatis), pilih kolom yang
-  berisi komentar, lalu aplikasi memprediksi semuanya sekaligus, menampilkan
-  ringkasan jumlah Positif/Netral/Negative, dan hasilnya bisa di-download
-  sebagai CSV. Template CSV bisa di-download dari aplikasi. Maksimal 5.000
-  baris pertama yang diprediksi; baris berkomentar kosong dilewati.
 
 ## Evaluasi (jujur)
 

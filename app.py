@@ -10,6 +10,7 @@ Jalankan lokal: streamlit run app.py
 """
 import os
 import re
+from collections import Counter
 
 import joblib
 import pandas as pd
@@ -127,6 +128,28 @@ def prediksi_massal(df, kolom_teks, model, vec):
     return hasil, ringkasan, dilewati
 
 
+STOPWORDS = {
+    "yang", "dan", "di", "ke", "dari", "ini", "itu", "ya", "yg", "gak",
+    "nggak", "tidak", "ada", "untuk", "dengan", "sudah", "udah", "juga",
+    "aja", "saja", "kok", "sih", "dong", "lah", "kan", "nya", "aku",
+    "saya", "kita", "mereka", "dia", "pada", "dalam", "akan", "bisa",
+    "harus", "jadi", "kalau", "kalo", "tapi", "atau", "karena", "buat",
+}
+
+
+def kata_terbanyak(daftar_teks, n=10):
+    """Hitung kata yang paling sering muncul pada daftar komentar
+    (setelah pembersihan ringan, tanpa stopword umum)."""
+    hitungan = Counter()
+    for teks in daftar_teks:
+        for kata in bersihkan_teks(str(teks)).split():
+            if len(kata) > 2 and kata not in STOPWORDS:
+                hitungan[kata] += 1
+    return pd.DataFrame(
+        hitungan.most_common(n), columns=["kata", "jumlah"]
+    )
+
+
 @st.cache_resource
 def muat_model():
     model = joblib.load(os.path.join(BASE, "model_svm.pkl"))
@@ -143,6 +166,142 @@ st.write(
     "(Tugas Besar NLP Kelompok 6, STT Cipasung)."
 )
 
+st.subheader("Import Dataset untuk Prediksi Massal")
+st.write(
+    "Upload file CSV berisi banyak komentar, lalu aplikasi memprediksi "
+    "semuanya sekaligus memakai model yang sama. File cukup punya satu "
+    "kolom berisi komentar, misalnya kolom bernama `komentar` atau `text`. "
+    "Tidak punya file? Pakai dataset contoh bawaan (952 komentar)."
+)
+kolom_tombol1, kolom_tombol2 = st.columns(2)
+with kolom_tombol1:
+    st.download_button(
+        "Download template CSV",
+        data=(
+            "komentar\n"
+            "Kasusnya sudah sampai mana ya\n"
+            "Semoga kasus ini segera tuntas dan pelakunya dihukum\n"
+        ),
+        file_name="template_dataset_komentar.csv",
+        mime="text/csv",
+    )
+with kolom_tombol2:
+    if st.button("Gunakan dataset contoh (952 komentar)"):
+        st.session_state["pakai_dataset_contoh"] = True
+berkas = st.file_uploader("Unggah file CSV berisi komentar:", type=["csv"])
+
+df_dataset = None
+kunci_sumber = None
+if berkas is not None:
+    kunci_sumber = (berkas.name, berkas.size)
+    try:
+        df_dataset = baca_csv_dataset(berkas)
+    except Exception:
+        st.error(
+            "File tidak bisa dibaca sebagai CSV. Pastikan file-nya CSV "
+            "dengan baris pertama berisi nama kolom, misalnya `komentar`."
+        )
+elif st.session_state.get("pakai_dataset_contoh"):
+    kunci_sumber = ("dataset_contoh", 952)
+    try:
+        df_dataset = pd.read_csv(
+            os.path.join(BASE, "dataset_sentimen_korupsi_pertamina.csv")
+        )
+    except Exception:
+        st.error("Dataset contoh tidak ditemukan di aplikasi ini.")
+
+if df_dataset is not None:
+    if df_dataset.empty or len(df_dataset.columns) == 0:
+        st.warning("Dataset-nya kosong atau tidak punya kolom.")
+    else:
+        st.write(
+            f"Dataset terbaca: **{len(df_dataset)} baris**, "
+            f"**{len(df_dataset.columns)} kolom**. Pratinjau 10 baris pertama:"
+        )
+        st.dataframe(df_dataset.head(10))
+        tebakan = tebak_kolom_teks(df_dataset)
+        kolom_teks = st.selectbox(
+            "Pilih kolom yang berisi komentar:",
+            options=list(df_dataset.columns),
+            index=list(df_dataset.columns).index(tebakan),
+        )
+        with st.expander("Lihat contoh hasil pembersihan teks (preprocessing)"):
+            contoh_bersih = df_dataset[kolom_teks].fillna("").astype(str).head(5)
+            st.dataframe(
+                pd.DataFrame(
+                    {
+                        "sebelum": contoh_bersih.values,
+                        "sesudah": contoh_bersih.apply(bersihkan_teks).values,
+                    }
+                )
+            )
+        df_proses = df_dataset
+        if len(df_dataset) > MAKS_BARIS_MASSAL:
+            st.warning(
+                f"Dataset lebih dari {MAKS_BARIS_MASSAL} baris — hanya "
+                f"{MAKS_BARIS_MASSAL} baris pertama yang diprediksi."
+            )
+            df_proses = df_dataset.head(MAKS_BARIS_MASSAL)
+        if st.button("Prediksi Semua Komentar", type="primary"):
+            model, vec = muat_model()
+            hasil, ringkasan, dilewati = prediksi_massal(
+                df_proses, kolom_teks, model, vec
+            )
+            st.session_state["hasil_massal"] = {
+                "sumber": kunci_sumber,
+                "kolom_teks": kolom_teks,
+                "hasil": hasil,
+                "ringkasan": ringkasan,
+                "dilewati": dilewati,
+            }
+        tersimpan = st.session_state.get("hasil_massal")
+        if tersimpan and tersimpan["sumber"] == kunci_sumber:
+            hasil = tersimpan["hasil"]
+            ringkasan = tersimpan["ringkasan"]
+            total_berlabel = int(ringkasan.sum())
+            st.write(
+                "Ringkasan hasil prediksi (prediksi model, bukan label pasti):"
+            )
+            st.bar_chart(pd.DataFrame({"jumlah": ringkasan}))
+            st.dataframe(
+                pd.DataFrame(
+                    {
+                        "jumlah": ringkasan,
+                        "persen": (
+                            (ringkasan / total_berlabel * 100).round(1)
+                            if total_berlabel
+                            else ringkasan * 0
+                        ),
+                    }
+                )
+            )
+            if tersimpan["dilewati"]:
+                st.write(
+                    f"{tersimpan['dilewati']} baris berkomentar kosong dilewati."
+                )
+            kata = kata_terbanyak(hasil[tersimpan["kolom_teks"]])
+            if not kata.empty:
+                st.write("Kata yang paling sering muncul di komentar:")
+                st.bar_chart(kata.set_index("kata"))
+            pilihan_filter = ["Semua"] + LABELS
+            filter_sentimen = st.selectbox(
+                "Tampilkan hasil dengan sentimen:", options=pilihan_filter
+            )
+            hasil_tampil = hasil
+            if filter_sentimen != "Semua":
+                hasil_tampil = hasil[
+                    hasil["prediksi_sentimen"] == filter_sentimen
+                ]
+            st.write(f"Menampilkan {len(hasil_tampil)} dari {len(hasil)} baris hasil:")
+            st.dataframe(hasil_tampil)
+            st.download_button(
+                "Download hasil prediksi (CSV)",
+                data=hasil.to_csv(index=False).encode("utf-8-sig"),
+                file_name="hasil_prediksi_sentimen.csv",
+                mime="text/csv",
+            )
+
+st.subheader("Prediksi Satu Komentar")
 if "teks_input" not in st.session_state:
     st.session_state.teks_input = ""
 
@@ -181,84 +340,6 @@ for c in CONTOH:
     if st.button(f"[{c['label']}] {c['teks']}", key=f"contoh_{c['label']}"):
         st.session_state.teks_input = c["teks"]
         st.rerun()
-
-st.subheader("Import Dataset untuk Prediksi Massal")
-st.write(
-    "Upload file CSV berisi banyak komentar, lalu aplikasi memprediksi "
-    "semuanya sekaligus memakai model yang sama. File cukup punya satu "
-    "kolom berisi komentar, misalnya kolom bernama `komentar` atau `text`."
-)
-st.download_button(
-    "Download template CSV",
-    data=(
-        "komentar\n"
-        "Kasusnya sudah sampai mana ya\n"
-        "Semoga kasus ini segera tuntas dan pelakunya dihukum\n"
-    ),
-    file_name="template_dataset_komentar.csv",
-    mime="text/csv",
-)
-berkas = st.file_uploader("Unggah file CSV berisi komentar:", type=["csv"])
-if berkas is not None:
-    try:
-        df_dataset = baca_csv_dataset(berkas)
-    except Exception:
-        df_dataset = None
-        st.error(
-            "File tidak bisa dibaca sebagai CSV. Pastikan file-nya CSV "
-            "dengan baris pertama berisi nama kolom, misalnya `komentar`."
-        )
-    if df_dataset is not None:
-        if df_dataset.empty or len(df_dataset.columns) == 0:
-            st.warning("File CSV-nya kosong atau tidak punya kolom.")
-        else:
-            st.write(
-                f"File terbaca: **{len(df_dataset)} baris**, "
-                f"**{len(df_dataset.columns)} kolom**. Pratinjau 10 baris pertama:"
-            )
-            st.dataframe(df_dataset.head(10))
-            tebakan = tebak_kolom_teks(df_dataset)
-            kolom_teks = st.selectbox(
-                "Pilih kolom yang berisi komentar:",
-                options=list(df_dataset.columns),
-                index=list(df_dataset.columns).index(tebakan),
-            )
-            df_proses = df_dataset
-            if len(df_dataset) > MAKS_BARIS_MASSAL:
-                st.warning(
-                    f"Dataset lebih dari {MAKS_BARIS_MASSAL} baris — hanya "
-                    f"{MAKS_BARIS_MASSAL} baris pertama yang diprediksi."
-                )
-                df_proses = df_dataset.head(MAKS_BARIS_MASSAL)
-            if st.button("Prediksi Semua Komentar", type="primary"):
-                model, vec = muat_model()
-                hasil, ringkasan, dilewati = prediksi_massal(
-                    df_proses, kolom_teks, model, vec
-                )
-                st.session_state["hasil_massal"] = {
-                    "berkas": (berkas.name, berkas.size),
-                    "hasil": hasil,
-                    "ringkasan": ringkasan,
-                    "dilewati": dilewati,
-                }
-            tersimpan = st.session_state.get("hasil_massal")
-            if tersimpan and tersimpan["berkas"] == (berkas.name, berkas.size):
-                hasil = tersimpan["hasil"]
-                st.write(
-                    "Ringkasan hasil prediksi (prediksi model, bukan label pasti):"
-                )
-                st.bar_chart(pd.DataFrame({"jumlah": tersimpan["ringkasan"]}))
-                if tersimpan["dilewati"]:
-                    st.write(
-                        f"{tersimpan['dilewati']} baris berkomentar kosong dilewati."
-                    )
-                st.dataframe(hasil)
-                st.download_button(
-                    "Download hasil prediksi (CSV)",
-                    data=hasil.to_csv(index=False).encode("utf-8-sig"),
-                    file_name="hasil_prediksi_sentimen.csv",
-                    mime="text/csv",
-                )
 
 st.subheader("Statistik Dataset")
 st.write(
