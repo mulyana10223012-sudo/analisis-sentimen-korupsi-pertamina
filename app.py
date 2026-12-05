@@ -16,6 +16,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 LABELS = ["Positif", "Netral", "Negative"]
@@ -92,7 +93,16 @@ def tebak_kolom_teks(df):
     return df.columns[0]
 
 
-def prediksi_massal(df, kolom_teks, model, vec):
+def label_dari_compound(compound: float) -> str:
+    """Label sentimen VADER dari skor compound (ambang baku VADER)."""
+    if compound >= 0.05:
+        return "Positif"
+    if compound <= -0.05:
+        return "Negative"
+    return "Netral"
+
+
+def prediksi_massal(df, kolom_teks, model, vec, analyzer_vader=None, kolom_vader=None):
     """Prediksi sentimen semua komentar pada satu kolom dataset.
 
     Mengembalikan (hasil, ringkasan, jumlah_dilewati): hasil adalah
@@ -123,6 +133,18 @@ def prediksi_massal(df, kolom_teks, model, vec):
     hasil["prediksi_sentimen"] = prediksi
     for nama, nilai in skor.items():
         hasil[nama] = nilai
+    if analyzer_vader is not None:
+        kolom_sumber_vader = kolom_vader or kolom_teks
+        teks_vader = (
+            df[kolom_sumber_vader].fillna("").astype(str)[mask_isi]
+            .reset_index(drop=True)
+        )
+        compound = [
+            analyzer_vader.polarity_scores(teks)["compound"]
+            for teks in teks_vader
+        ]
+        hasil["label_vader"] = [label_dari_compound(c) for c in compound]
+        hasil["skor_vader_compound"] = [round(float(c), 3) for c in compound]
     ringkasan = hasil["prediksi_sentimen"].value_counts().reindex(
         LABELS, fill_value=0
     )
@@ -177,19 +199,38 @@ def muat_model():
     return model, vec
 
 
+@st.cache_resource
+def muat_vader():
+    return SentimentIntensityAnalyzer()
+
+
+@st.cache_data
+def hitung_vader(daftar_teks):
+    """Skor compound + label VADER untuk daftar teks (bahasa Inggris)."""
+    analyzer = muat_vader()
+    hasil = []
+    for teks in daftar_teks:
+        compound = analyzer.polarity_scores(str(teks))["compound"]
+        hasil.append((round(float(compound), 3), label_dari_compound(compound)))
+    return hasil
+
+
 st.set_page_config(page_title="Analisis Sentimen Pertamina", page_icon="💬")
 st.title("💬 Analisis Sentimen Komentar Kasus Korupsi Pertamina")
 st.write(
-    "Aplikasi ini mengklasifikasikan sentimen komentar netizen tentang kasus "
-    "korupsi Pertamina menjadi **Positif**, **Netral**, atau **Negatif**. "
-    "Model dilatih pada 939 komentar YouTube, Instagram, dan Reddit "
+    "Aplikasi ini membandingkan dua pendekatan sesuai judul penelitian: "
+    "**VADER** (leksikon) dan **Machine Learning (TF-IDF + SVM)** untuk "
+    "mengklasifikasikan sentimen komentar netizen tentang kasus korupsi "
+    "Pertamina menjadi **Positif**, **Netral**, atau **Negatif**. "
+    "Data: 939 komentar YouTube, Instagram, dan Reddit "
     "(Tugas Besar NLP Kelompok 6, STT Cipasung)."
 )
 
 st.subheader("Tahap 1: Import Dataset")
 st.write(
-    "Alurnya mengikuti tahapan NLP: import dataset, preprocessing, "
-    "representasi TF-IDF, lalu prediksi massal. Upload file CSV berisi "
+    "Alurnya mengikuti judul penelitian: import dataset, preprocessing, "
+    "VADER (leksikon), representasi TF-IDF, lalu prediksi Machine "
+    "Learning dan perbandingan keduanya. Upload file CSV berisi "
     "banyak komentar — file cukup punya satu kolom berisi komentar, "
     "misalnya kolom bernama `komentar` atau `text`. "
     "Tidak punya file? Pakai dataset contoh bawaan (952 komentar)."
@@ -268,7 +309,47 @@ if df_dataset is not None:
                 }
             )
         )
-        st.subheader("Tahap 3: Representasi TF-IDF")
+        st.subheader("Tahap 3: VADER (Leksikon)")
+        kolom_vader = (
+            "translated_comment"
+            if "translated_comment" in df_dataset.columns
+            else kolom_teks
+        )
+        if kolom_vader == "translated_comment":
+            st.write(
+                "VADER menilai sentimen dari kamus kata (leksikon) bahasa "
+                "Inggris, jadi yang dinilai adalah kolom terjemahan "
+                "`translated_comment`. Skor compound ≥ 0,05 berarti "
+                "Positif, ≤ −0,05 Negative, di antaranya Netral."
+            )
+        else:
+            st.write(
+                "VADER menilai sentimen dari kamus kata (leksikon) bahasa "
+                "Inggris. Dataset ini tidak punya kolom terjemahan, jadi "
+                "VADER menilai kolom komentar apa adanya — hasilnya paling "
+                "akurat untuk komentar berbahasa Inggris. Skor compound "
+                "≥ 0,05 berarti Positif, ≤ −0,05 Negative, di antaranya Netral."
+            )
+        teks_vader = (
+            df_dataset[kolom_vader].fillna("").astype(str)
+            .head(MAKS_BARIS_MASSAL)
+        )
+        skor_vader = hitung_vader(tuple(teks_vader))
+        label_vader = pd.Series([label for _, label in skor_vader])
+        ringkasan_vader = label_vader.value_counts().reindex(
+            LABELS, fill_value=0
+        )
+        st.bar_chart(pd.DataFrame({"jumlah": ringkasan_vader}))
+        st.dataframe(
+            pd.DataFrame(
+                {
+                    kolom_vader: teks_vader.head(5).values,
+                    "skor_compound": [c for c, _ in skor_vader[:5]],
+                    "label_vader": [label for _, label in skor_vader[:5]],
+                }
+            )
+        )
+        st.subheader("Tahap 4: Representasi TF-IDF")
         st.write(
             "Teks bersih diubah menjadi angka dengan TF-IDF "
             "(ngram 1–2, maksimal 5.000 fitur) memakai vectorizer yang "
@@ -281,10 +362,11 @@ if df_dataset is not None:
         )
         if not fitur.empty:
             st.bar_chart(fitur.set_index("fitur"))
-        st.subheader("Tahap 4: Prediksi Massal")
+        st.subheader("Tahap 5: Prediksi Machine Learning & Perbandingan")
         st.write(
             "Terakhir, model SVM membaca representasi TF-IDF tiap komentar "
-            "dan memprediksi sentimennya sekaligus."
+            "dan memprediksi sentimennya sekaligus, lalu hasilnya "
+            "dibandingkan dengan label VADER dari Tahap 3."
         )
         df_proses = df_dataset
         if len(df_dataset) > MAKS_BARIS_MASSAL:
@@ -296,7 +378,12 @@ if df_dataset is not None:
         if st.button("Prediksi Semua Komentar", type="primary"):
             model, vec = muat_model()
             hasil, ringkasan, dilewati = prediksi_massal(
-                df_proses, kolom_teks, model, vec
+                df_proses,
+                kolom_teks,
+                model,
+                vec,
+                analyzer_vader=muat_vader(),
+                kolom_vader=kolom_vader,
             )
             st.session_state["hasil_massal"] = {
                 "sumber": kunci_sumber,
@@ -326,6 +413,28 @@ if df_dataset is not None:
                     }
                 )
             )
+            if "label_vader" in hasil.columns:
+                banding = hasil[
+                    hasil["prediksi_sentimen"].isin(LABELS)
+                    & hasil["label_vader"].isin(LABELS)
+                ]
+                if not banding.empty:
+                    sepakat = (
+                        banding["prediksi_sentimen"] == banding["label_vader"]
+                    ).mean()
+                    st.write(
+                        "**Perbandingan VADER vs Machine Learning:** keduanya "
+                        f"sepakat pada **{sepakat * 100:.1f}%** dari "
+                        f"{len(banding)} komentar berlabel. Ini tingkat "
+                        "kesepakatan dua metode, bukan akurasi — belum ada "
+                        "label manusia sebagai jawaban benar."
+                    )
+                    st.dataframe(
+                        pd.crosstab(
+                            banding["label_vader"],
+                            banding["prediksi_sentimen"],
+                        ).reindex(index=LABELS, columns=LABELS, fill_value=0)
+                    )
             if tersimpan["dilewati"]:
                 st.write(
                     f"{tersimpan['dilewati']} baris berkomentar kosong dilewati."
@@ -381,7 +490,20 @@ if st.button("Analisis Sentimen", type="primary"):
             prediksi = model.predict(X)[0]
             skor = model.decision_function(X)[0]
             warna = {"Positif": "green", "Netral": "gray", "Negative": "red"}[prediksi]
-            st.markdown(f"### Hasil: :{warna}[{prediksi}]")
+            st.markdown(f"### Hasil Machine Learning (TF-IDF + SVM): :{warna}[{prediksi}]")
+            compound = muat_vader().polarity_scores(teks)["compound"]
+            label_vader = label_dari_compound(compound)
+            warna_vader = {"Positif": "green", "Netral": "gray", "Negative": "red"}[
+                label_vader
+            ]
+            st.markdown(
+                f"### Hasil VADER (leksikon): :{warna_vader}[{label_vader}] "
+                f"(skor compound {compound:.3f})"
+            )
+            st.write(
+                "Catatan: VADER dirancang untuk teks bahasa Inggris, jadi "
+                "untuk komentar bahasa Indonesia hasilnya bisa kurang tepat."
+            )
             st.write("Skor model per kelas (bukan probabilitas — makin besar makin yakin):")
             st.bar_chart(
                 pd.DataFrame({"skor": skor}, index=model.classes_),

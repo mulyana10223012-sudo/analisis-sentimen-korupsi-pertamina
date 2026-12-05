@@ -36,18 +36,23 @@ upload manual lewat tombol **Add file → Upload files** di halaman repo
 ## Fitur aplikasi
 
 - **Import dataset untuk prediksi massal** (bagian pertama aplikasi, alur
-  bertahap) — Tahap 1 import dataset: upload file CSV berisi banyak komentar
-  (pemisah koma/titik koma/tab ditebak otomatis) atau pakai dataset contoh
-  bawaan 952 komentar, pilih kolom yang berisi komentar. Tahap 2
-  preprocessing: contoh teks sebelum/sesudah dibersihkan + statistik singkat.
-  Tahap 3 representasi TF-IDF: fitur berbobot terbesar pada dataset. Tahap 4
-  prediksi massal: ringkasan jumlah + persen Positif/Netral/Negative, kata
-  yang paling sering muncul, tabel hasil yang bisa difilter per sentimen, dan
-  download hasil sebagai CSV. Template CSV bisa di-download dari aplikasi.
-  Maksimal 5.000 baris pertama yang diprediksi; baris berkomentar kosong
-  dilewati.
-- **Prediksi satu komentar** — ketik komentar, dapat label sentimen dan skor
-  model per kelas. Ada 3 tombol contoh komentar asli dari dataset.
+  bertahap sesuai judul) — Tahap 1 import dataset: upload file CSV berisi
+  banyak komentar (pemisah koma/titik koma/tab ditebak otomatis) atau pakai
+  dataset contoh bawaan 952 komentar, pilih kolom yang berisi komentar.
+  Tahap 2 preprocessing: contoh teks sebelum/sesudah dibersihkan + statistik
+  singkat. Tahap 3 VADER (leksikon): skor compound + label VADER dari kolom
+  terjemahan Inggris (`translated_comment` bila ada). Tahap 4 representasi
+  TF-IDF: fitur berbobot terbesar pada dataset. Tahap 5 prediksi Machine
+  Learning (TF-IDF + SVM) dan perbandingan kesepakatan VADER vs ML:
+  ringkasan jumlah + persen Positif/Netral/Negative, kata yang paling sering
+  muncul, tabel hasil (termasuk label VADER) yang bisa difilter per sentimen,
+  dan download hasil sebagai CSV. Template CSV bisa di-download dari
+  aplikasi. Maksimal 5.000 baris pertama yang diprediksi; baris berkomentar
+  kosong dilewati.
+- **Prediksi satu komentar** — ketik komentar, dapat label sentimen Machine
+  Learning (TF-IDF + SVM) beserta skor per kelas, plus label VADER
+  (leksikon; dirancang untuk teks bahasa Inggris). Ada 3 tombol contoh
+  komentar asli dari dataset.
 
 ## Evaluasi (jujur)
 
