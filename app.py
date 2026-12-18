@@ -233,25 +233,11 @@ def hitung_vader(daftar_teks):
 
 st.set_page_config(page_title="Analisis Sentimen Pertamina", page_icon="💬")
 st.title("💬 Analisis Sentimen Komentar Kasus Korupsi Pertamina")
-st.write(
-    "Aplikasi ini membandingkan dua pendekatan sesuai judul penelitian: "
-    "**VADER** (leksikon) dan **Machine Learning (TF-IDF + Logistic Regression)** untuk "
-    "mengklasifikasikan sentimen komentar netizen tentang kasus korupsi "
-    "Pertamina menjadi **Positif**, **Netral**, atau **Negatif**. "
-    "Data: 937 komentar bersih YouTube, Instagram, dan Reddit "
-    "(Tugas Besar NLP Kelompok 6, STT Cipasung)."
-)
+st.write("VADER vs TF-IDF + Logistic Regression — 937 komentar bersih.")
 
 st.subheader("Tahap 1: Import Dataset")
 st.caption("Penanggung jawab: Anggota 1 — Data & Preprocessing (Sinta Nur Fauziah)")
-st.write(
-    "Alurnya mengikuti judul penelitian: import dataset, preprocessing, "
-    "VADER (leksikon), representasi TF-IDF, lalu prediksi Machine "
-    "Learning dan perbandingan keduanya. Upload file CSV berisi "
-    "banyak komentar — file cukup punya satu kolom berisi komentar, "
-    "misalnya kolom bernama `komentar` atau `text`. "
-    "Tidak punya file? Pakai dataset contoh bawaan (952 komentar)."
-)
+st.write("Upload CSV berisi komentar, atau pakai dataset contoh.")
 kolom_tombol1, kolom_tombol2 = st.columns(2)
 with kolom_tombol1:
     st.download_button(
@@ -306,13 +292,7 @@ if df_dataset is not None:
         )
         st.subheader("Tahap 2: Preprocessing")
         st.caption("Penanggung jawab: Anggota 1 — Data & Preprocessing (Sinta Nur Fauziah)")
-        st.write(
-            "Komentar dibersihkan dengan preprocessing Anggota 1: huruf "
-            "kecil, URL/mention/hashtag dan angka dihapus, huruf berulang "
-            "dirapikan, slang dinormalisasi, stopword dibuang (kata negasi "
-            "seperti tidak tetap dipertahankan), lalu stemming Sastrawi. "
-            "Hasil bersih inilah yang masuk ke tahap berikutnya."
-        )
+        st.write("Cleaning, normalisasi slang, stopword removal, stemming Sastrawi.")
         teks_kolom = df_dataset[kolom_teks].fillna("").astype(str)
         kolom_bersih = (
             "cleaned_comment_baru"
@@ -346,20 +326,9 @@ if df_dataset is not None:
             else kolom_teks
         )
         if kolom_vader == "translated_comment":
-            st.write(
-                "VADER menilai sentimen dari kamus kata (leksikon) bahasa "
-                "Inggris, jadi yang dinilai adalah kolom terjemahan "
-                "`translated_comment`. Skor compound ≥ 0,05 berarti "
-                "Positif, ≤ −0,05 Negative, di antaranya Netral."
-            )
+            st.write("Dinilai dari kolom `translated_comment`.")
         else:
-            st.write(
-                "VADER menilai sentimen dari kamus kata (leksikon) bahasa "
-                "Inggris. Dataset ini tidak punya kolom terjemahan, jadi "
-                "VADER menilai kolom komentar apa adanya — hasilnya paling "
-                "akurat untuk komentar berbahasa Inggris. Skor compound "
-                "≥ 0,05 berarti Positif, ≤ −0,05 Negative, di antaranya Netral."
-            )
+            st.write("Tidak ada kolom terjemahan, VADER menilai komentar apa adanya.")
         teks_vader = (
             df_dataset[kolom_vader].fillna("").astype(str)
             .head(MAKS_BARIS_MASSAL)
@@ -381,12 +350,7 @@ if df_dataset is not None:
         )
         st.subheader("Tahap 4: Representasi TF-IDF")
         st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
-        st.write(
-            "Teks bersih diubah menjadi angka dengan TF-IDF "
-            "(ngram 1, maksimal 5.000 fitur) memakai vectorizer yang "
-            "sama dengan saat model dilatih. Fitur dengan bobot terbesar "
-            "pada dataset ini:"
-        )
+        st.write("Fitur TF-IDF dengan bobot terbesar:")
         model, vec = muat_model()
         fitur = fitur_tfidf_teratas(
             teks_bersih.head(MAKS_BARIS_MASSAL), vec, sudah_bersih=True
@@ -395,11 +359,7 @@ if df_dataset is not None:
             st.bar_chart(fitur.set_index("fitur"))
         st.subheader("Tahap 5: Prediksi Machine Learning & Perbandingan")
         st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
-        st.write(
-            "Terakhir, model Logistic Regression membaca representasi TF-IDF tiap komentar "
-            "dan memprediksi sentimennya sekaligus, lalu hasilnya "
-            "dibandingkan dengan label VADER dari Tahap 3."
-        )
+        st.write("Prediksi Logistic Regression, dibandingkan dengan VADER.")
         df_proses = df_dataset
         if len(df_dataset) > MAKS_BARIS_MASSAL:
             st.warning(
@@ -430,9 +390,7 @@ if df_dataset is not None:
             hasil = tersimpan["hasil"]
             ringkasan = tersimpan["ringkasan"]
             total_berlabel = int(ringkasan.sum())
-            st.write(
-                "Ringkasan hasil prediksi (prediksi model, bukan label pasti):"
-            )
+            st.write("Hasil prediksi:")
             st.bar_chart(pd.DataFrame({"jumlah": ringkasan}))
             st.dataframe(
                 pd.DataFrame(
@@ -456,11 +414,8 @@ if df_dataset is not None:
                         banding["prediksi_sentimen"] == banding["label_vader"]
                     ).mean()
                     st.write(
-                        "**Perbandingan VADER vs Machine Learning:** keduanya "
-                        f"sepakat pada **{sepakat * 100:.1f}%** dari "
-                        f"{len(banding)} komentar berlabel. Ini tingkat "
-                        "kesepakatan dua metode, bukan akurasi — belum ada "
-                        "label manusia sebagai jawaban benar."
+                        f"VADER dan Machine Learning sepakat **{sepakat * 100:.1f}%** "
+                        f"dari {len(banding)} komentar."
                     )
                     st.dataframe(
                         pd.crosstab(
@@ -474,7 +429,7 @@ if df_dataset is not None:
                 )
             kata = kata_terbanyak(hasil["teks_bersih"], sudah_bersih=True)
             if not kata.empty:
-                st.write("Kata yang paling sering muncul di komentar:")
+                st.write("Kata terbanyak:")
                 st.bar_chart(kata.set_index("kata"))
             pilihan_filter = ["Semua"] + LABELS
             filter_sentimen = st.selectbox(
@@ -496,11 +451,7 @@ if df_dataset is not None:
 
 st.subheader("Coba Sendiri: Prediksi Satu Komentar")
 st.caption("Aplikasi & deployment: Anggota 3 — Deployment (Mulyana)")
-st.write(
-    "Tahapan yang sama dalam versi singkat: tulis satu komentar, "
-    "aplikasi membersihkannya, mengubahnya ke TF-IDF, lalu memprediksi "
-    "sentimennya."
-)
+st.write("Tulis satu komentar, lalu klik Analisis Sentimen.")
 if "teks_input" not in st.session_state:
     st.session_state.teks_input = ""
 
@@ -534,11 +485,7 @@ if st.button("Analisis Sentimen", type="primary"):
                 f"### Hasil VADER (leksikon): :{warna_vader}[{label_vader}] "
                 f"(skor compound {compound:.3f})"
             )
-            st.write(
-                "Catatan: VADER dirancang untuk teks bahasa Inggris, jadi "
-                "untuk komentar bahasa Indonesia hasilnya bisa kurang tepat."
-            )
-            st.write("Probabilitas model per kelas (makin besar makin yakin):")
+            st.write("Probabilitas per kelas:")
             st.bar_chart(
                 pd.DataFrame({"skor": skor}, index=model.classes_),
                 horizontal=True,
@@ -547,7 +494,7 @@ if st.button("Analisis Sentimen", type="primary"):
                 st.code(bersih)
 
 st.subheader("Coba contoh")
-st.write("Klik salah satu komentar asli dari dataset untuk mengisi kolom input:")
+st.write("Klik untuk mengisi kolom komentar.")
 
 
 def isi_contoh(teks_contoh):
@@ -565,12 +512,7 @@ for c in CONTOH:
     )
 
 st.subheader("Statistik Dataset")
-st.write(
-    "Dataset: **952 komentar** (YouTube 546, Instagram 217, Reddit 189). "
-    "Setelah buang duplikat teks bersih lama menjadi 939, lalu preprocessing "
-    "baru dan buang duplikat lagi: **937 komentar** dipakai melatih model."
-)
-st.write("Distribusi label VADER (data mentah 952):")
+st.write("952 komentar: YouTube 546, Instagram 217, Reddit 189. Data bersih: 937.")
 st.bar_chart(
     pd.DataFrame(
         {"jumlah": [362, 351, 239]},
@@ -578,19 +520,8 @@ st.bar_chart(
     )
 )
 
-st.subheader("Catatan jujur")
+st.subheader("Hasil Evaluasi")
 st.write(
-    "- Model dilatih pada **label VADER** (pelabel otomatis), bukan label manusia. "
-    "VADER dan GEMMA hanya sepakat 45,6% pada dataset ini.\n"
-    "- Evaluasi yang jujur berasal dari perbandingan preprocessing baru "
-    "dengan split acak 80:20 (test 188 komentar): **Logistic Regression "
-    "macro-F1 0,4974** (terbaik), Naive Bayes 0,4927, dan SVM 0,4569. "
-    "Angka itu milik eksperimen, bukan model final di aplikasi ini.\n"
-    "- Kelas **Netral paling sulit** dikenali: pada test set, Logistic "
-    "Regression hanya benar mengenali 10 dari 48 komentar Netral.\n"
-    "- VADER bekerja pada teks terjemahan Inggris, jadi nuansa bahasa Indonesia "
-    "bisa hilang.\n"
-    "- Teks ketikan di aplikasi ini dibersihkan dengan preprocessing yang "
-    "sama seperti pelatihan, termasuk normalisasi slang, stopword removal, "
-    "dan stemming Sastrawi."
+    "Split 80:20, test 188 komentar. Logistic Regression macro-F1 **0,4974**, "
+    "Naive Bayes 0,4927, SVM 0,4569. Label acuan: VADER."
 )
