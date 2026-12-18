@@ -548,10 +548,21 @@ if st.button("Analisis Sentimen", type="primary"):
 
 st.subheader("Coba contoh")
 st.write("Klik salah satu komentar asli dari dataset untuk mengisi kolom input:")
+
+
+def isi_contoh(teks_contoh):
+    # Callback berjalan sebelum widget teks dibuat ulang, jadi
+    # session_state aman diubah di sini.
+    st.session_state.teks_input = teks_contoh
+
+
 for c in CONTOH:
-    if st.button(f"[{c['label']}] {c['teks']}", key=f"contoh_{c['label']}"):
-        st.session_state.teks_input = c["teks"]
-        st.rerun()
+    st.button(
+        f"[{c['label']}] {c['teks']}",
+        key=f"contoh_{c['label']}",
+        on_click=isi_contoh,
+        args=(c["teks"],),
+    )
 
 st.subheader("Statistik Dataset")
 st.write(
