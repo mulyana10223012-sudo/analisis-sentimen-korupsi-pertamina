@@ -511,15 +511,6 @@ for c in CONTOH:
         args=(c["teks"],),
     )
 
-st.subheader("Statistik Dataset")
-st.write("952 komentar: YouTube 546, Instagram 217, Reddit 189. Data bersih: 937.")
-st.bar_chart(
-    pd.DataFrame(
-        {"jumlah": [362, 351, 239]},
-        index=["Positif", "Negative", "Netral"],
-    )
-)
-
 st.subheader("Hasil Evaluasi")
 st.write(
     "Split 80:20, test 188 komentar. Logistic Regression macro-F1 **0,4974**, "
