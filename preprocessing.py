@@ -23,6 +23,8 @@ SLANG = {
     "udah": "sudah", "udh": "sudah", "aja": "saja", "bgt": "banget",
     "dr": "dari", "dgn": "dengan", "yg": "yang", "krn": "karena",
     "blm": "belum", "sdh": "sudah", "jg": "juga", "sm": "sama",
+    "jdi": "jadi", "jd": "jadi", "smpe": "sampai", "sampe": "sampai", "denger": "dengar",
+    "masi": "masih", "gmn": "bagaimana", "gimana": "bagaimana", "knp": "kenapa",
 }
 
 # Stopword umum dibuang, tetapi kata negasi/penguat dipertahankan
@@ -36,7 +38,7 @@ KATA_PENTING = {"tidak", "bukan", "jangan", "belum", "kurang",
                 "sangat", "banget", "sekali", "cukup", "lumayan"}
 STOPWORDS -= KATA_PENTING
 
-EMOJI_POSITIF = "😀😁😂🤣😊😍👍❤️🔥"
+EMOJI_POSITIF = "😀😁😂🤣😊😍👍❤🔥"
 EMOJI_NEGATIF = "😡😠😤😢😭👎💩"
 
 _stemmer = None
@@ -58,6 +60,7 @@ def stem_kata(kata):
 def bersihkan_teks(teks):
     if not isinstance(teks, str):
         return ""
+    teks = teks.replace("\ufe0f", "")
     # emoji diubah jadi kata supaya makna sentimennya tidak hilang
     teks = "".join(" emojipositif " if ch in EMOJI_POSITIF else
                    " emojinegatif " if ch in EMOJI_NEGATIF else ch

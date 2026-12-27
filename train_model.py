@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """Latih model FINAL analisis sentimen Pertamina untuk aplikasi Streamlit.
 
-Model terbaik hasil perbandingan preprocessing baru adalah Logistic
-Regression (macro-F1 test 0,4974; Naive Bayes 0,4927; SVM 0,4569).
+Model terbaik adalah Logistic Regression dengan class_weight balanced
+(macro-F1 test 0,5424, akurasi 0,5532, Netral benar 21 dari 48).
 Model final dilatih pada SELURUH 937 komentar bersih, bukan split
 train/test, dengan konfigurasi terpilih dari validasi:
-TF-IDF ngram (1,1), max_features 5000 + Logistic Regression C=1,0.
+TF-IDF ngram (1,1), max_features 5000 + Logistic Regression C=1,0,
+class_weight="balanced".
 
 Teks bersih diambil dari kolom cleaned_comment_baru, yaitu hasil
 preprocessing Anggota 1 (cleaning, normalisasi slang, stopword removal,
@@ -51,12 +52,12 @@ y = df["sentiment_vader"]
 
 vec = TfidfVectorizer(ngram_range=(1, 1), max_features=5000, min_df=1)
 X_vec = vec.fit_transform(X)
-model = LogisticRegression(C=1.0, max_iter=1000)
+model = LogisticRegression(C=1.0, max_iter=1000, class_weight="balanced")
 model.fit(X_vec, y)
 
 acc = accuracy_score(y, model.predict(X_vec))
 print(f"\nTraining accuracy (bukan evaluasi): {acc:.4f}")
-print("Evaluasi jujur 80:20: LR 0,4974; NB 0,4927; SVM 0,4569.")
+print("Evaluasi 80:20: LR balanced macro-F1 0,5424, akurasi 0,5532.")
 
 joblib.dump(model, os.path.join(BASE, "model_terbaik.pkl"))
 joblib.dump(vec, os.path.join(BASE, "tfidf_vectorizer.pkl"))

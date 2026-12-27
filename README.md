@@ -16,7 +16,7 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 | `train_model.py` | Latih model final, menghasilkan `model_terbaik.pkl` + `tfidf_vectorizer.pkl` |
 | `preprocessing.py` | Preprocessing Anggota 1: cleaning, normalisasi slang, stopword removal, stemming Sastrawi |
 | `requirements.txt` | Dependensi Python aplikasi |
-| `Eksperimen_Lengkap_VADER_vs_ML_80_20_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen utama (terbaru): preprocessing baru, perbandingan 3 model, dan perbaikan kelas Netral dengan class_weight balanced (macro-F1 0,5471) |
+| `Eksperimen_Lengkap_VADER_vs_ML_80_20_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen utama (terbaru): preprocessing baru, perbandingan 3 model, dan perbaikan kelas Netral dengan class_weight balanced (macro-F1 0,5424) |
 | `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189), termasuk kolom `cleaned_comment_baru` hasil preprocessing baru |
 | `model_terbaik.pkl` | Model Logistic Regression final hasil `train_model.py` (aplikasi melatih pasangan yang sama saat mulai) |
 | `tfidf_vectorizer.pkl` | Vectorizer TF-IDF final hasil `train_model.py` |
@@ -27,7 +27,7 @@ selalu cocok dan aplikasi tidak bergantung pada file `.pkl` di repo.
 
 ## Model
 
-- **TF-IDF** (ngram 1, max_features 5000) + **Logistic Regression (C=1,0)**
+- **TF-IDF** (ngram 1, max_features 5000) + **Logistic Regression (C=1,0, class_weight balanced)**
 - Dilatih pada **seluruh 937 komentar bersih**: 952 komentar awal, buang
   duplikat teks bersih lama menjadi 939, lalu preprocessing baru
   (normalisasi slang, stopword removal, stemming Sastrawi) dan buang
@@ -62,8 +62,8 @@ selalu cocok dan aplikasi tidak bergantung pada file `.pkl` di repo.
 Angka evaluasi berasal dari eksperimen split 80:20 (stratified, seed 42;
 test n=188), **bukan** dari model final aplikasi ini:
 
-- **Logistic Regression macro-F1: 0,4974** (terbaik), akurasi 0,5426
-- Naive Bayes: 0,4927; SVM: 0,4569
+- **Logistic Regression balanced macro-F1: 0,5424** (terbaik), akurasi 0,5532, Netral benar 21 dari 48
+- Sebelum perbaikan balanced: Logistic Regression 0,5030; Naive Bayes 0,5021; SVM 0,4614
 - Training accuracy model final **bukan** hasil evaluasi — model diuji
   pada data latihnya sendiri.
 
@@ -77,7 +77,7 @@ Regression 0,4873, Naive Bayes 0,4812, SVM 0,4732.
   benar (ground truth) independen; pilihannya: pakai label GEMMA atau anotasi
   manual 100–200 komentar.
 - Kelas **Netral paling sulit**: pada test set 80:20, dari 48 komentar Netral,
-  Logistic Regression hanya benar mengenali 10.
+  Logistic Regression balanced benar mengenali 21.
 - VADER bekerja pada teks terjemahan Inggris, jadi nuansa bahasa Indonesia
   bisa hilang.
 - Teks ketikan di aplikasi dibersihkan dengan preprocessing yang sama

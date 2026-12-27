@@ -209,7 +209,7 @@ def muat_model():
     df = df.drop_duplicates(subset=["cleaned_comment_baru"], keep="first")
     vec = TfidfVectorizer(ngram_range=(1, 1), max_features=5000, min_df=1)
     X = vec.fit_transform(df["cleaned_comment_baru"].astype(str))
-    model = LogisticRegression(C=1.0, max_iter=1000).fit(
+    model = LogisticRegression(C=1.0, max_iter=1000, class_weight="balanced").fit(
         X, df["sentiment_vader"]
     )
     return model, vec
@@ -513,6 +513,7 @@ for c in CONTOH:
 
 st.subheader("Hasil Evaluasi")
 st.write(
-    "Split 80:20, test 188 komentar. Logistic Regression macro-F1 **0,4974**, "
-    "Naive Bayes 0,4927, SVM 0,4569. Label acuan: VADER."
+    "Split 80:20, test 188 komentar. Logistic Regression dengan "
+    "class_weight balanced: macro-F1 **0,5424**, akurasi 0,5532, "
+    "Netral benar 21 dari 48. Label acuan: VADER."
 )
