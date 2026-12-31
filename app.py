@@ -296,7 +296,10 @@ if df_dataset is not None:
             index=0,
             key=f"jumlah_baris_dataset_{kunci_sumber}",
         )
-        st.dataframe(df_dataset.head(jumlah_baris))
+        st.dataframe(
+            df_dataset.head(jumlah_baris),
+            height=35 * (min(jumlah_baris, len(df_dataset)) + 1) + 3,
+        )
         tebakan = tebak_kolom_teks(df_dataset)
         kolom_teks = st.selectbox(
             "Pilih kolom yang berisi komentar:",
@@ -459,7 +462,10 @@ if df_dataset is not None:
                 f"Menampilkan {min(jumlah_baris_hasil, len(hasil_tampil))} "
                 f"dari {len(hasil_tampil)} baris hasil:"
             )
-            st.dataframe(hasil_tampil.head(jumlah_baris_hasil))
+            st.dataframe(
+                hasil_tampil.head(jumlah_baris_hasil),
+                height=35 * (min(jumlah_baris_hasil, len(hasil_tampil)) + 1) + 3,
+            )
             st.download_button(
                 "Download hasil prediksi (CSV)",
                 data=hasil.to_csv(index=False).encode("utf-8-sig"),
