@@ -13,26 +13,28 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 | File | Keterangan |
 | --- | --- |
 | `app.py` | Aplikasi Streamlit — ketik komentar atau import dataset CSV untuk prediksi massal, dapat label sentimen |
-| `train_model.py` | Latih model final, menghasilkan `model_terbaik.pkl` + `tfidf_vectorizer.pkl` |
+| `train_model.py` | Latih model terbaik Anggota 2 untuk deployment Anggota 3, menghasilkan `model_lr_terbaik.pkl` + `tfidf_vectorizer.pkl` |
 | `preprocessing.py` | Preprocessing Anggota 1: cleaning, normalisasi slang, stopword removal, stemming Sastrawi |
 | `requirements.txt` | Dependensi Python aplikasi |
 | `Anggota1_Dataset_Preprocessing.ipynb` | Notebook Anggota 1: dataset, EDA, preprocessing, dan penyimpanan `data_bersih.csv` |
 | `Anggota2_Model_Evaluasi_1.ipynb` | Notebook Anggota 2: TF-IDF, perbandingan Naive Bayes, Logistic Regression, dan SVM, evaluasi, error analysis, dan perbaikan kelas Netral dengan class_weight balanced (macro-F1 0,5471) |
 | `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189), termasuk kolom `cleaned_comment_anggota1` hasil preprocessing Anggota 1 |
 
-Catatan: aplikasi melatih model dan vectorizer saat mulai dari kolom
-`cleaned_comment_anggota1` pada dataset, jadi pasangan model dan vectorizer
-selalu cocok dan aplikasi tidak bergantung pada file `.pkl`.
+Catatan: Anggota 3 men-deploy model terbaik dari Anggota 2. Aplikasi
+melatih ulang pasangan model dan vectorizer yang sama saat mulai dari
+749 data latih penuh, jadi aplikasi tidak bergantung pada file `.pkl`.
 
 ## Model
 
 - **TF-IDF** (ngram 1, max_features 5000) + **Logistic Regression (C=1,0, class_weight balanced)**
-- Dilatih pada **seluruh 937 komentar bersih**: 952 komentar awal, buang
+- Dataset bersih berisi **937 komentar**: 952 komentar awal, buang
   duplikat teks bersih lama menjadi 939, lalu preprocessing Anggota 1
   (normalisasi slang, stopword removal, stemming Sastrawi) dan buang
   duplikat lagi menjadi 937 (Positif 358, Negative 340, Netral 239),
   dengan label **VADER**.
-- `train_model.py` membuat `model_terbaik.pkl` + `tfidf_vectorizer.pkl`
+- Model terbaik Anggota 2 dilatih pada **749 data latih penuh** dari split
+  stratified 80:20 (seed 42), lalu di-deploy Anggota 3 di Streamlit.
+- `train_model.py` membuat `model_lr_terbaik.pkl` + `tfidf_vectorizer.pkl`
   yang sama untuk pemakaian lokal.
 
 ## Fitur aplikasi
@@ -59,12 +61,10 @@ selalu cocok dan aplikasi tidak bergantung pada file `.pkl`.
 ## Evaluasi (jujur)
 
 Angka evaluasi berasal dari eksperimen split 80:20 (stratified, seed 42;
-test n=188), **bukan** dari model final aplikasi ini:
+test n=188) untuk model terbaik yang di-deploy:
 
 - **Logistic Regression balanced macro-F1: 0,5471** (terbaik), akurasi 0,5585, Netral benar 21 dari 48
 - Sebelum perbaikan balanced: Logistic Regression 0,4974; Naive Bayes 0,4927; SVM 0,4569
-- Training accuracy model final **bukan** hasil evaluasi — model diuji
-  pada data latihnya sendiri.
 
 Hasil ini mengikuti preprocessing Anggota 1 dan pemodelan Anggota 2.
 
@@ -85,7 +85,7 @@ Hasil ini mengikuti preprocessing Anggota 1 dan pemodelan Anggota 2.
 ## Cara jalan lokal
 
 ```bash
-# 1. (Opsional) latih model lokal — menghasilkan model_terbaik.pkl + tfidf_vectorizer.pkl
+# 1. (Opsional) latih model lokal — menghasilkan model_lr_terbaik.pkl + tfidf_vectorizer.pkl
 python train_model.py
 
 # 2. Install dependensi

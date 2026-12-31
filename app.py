@@ -3,11 +3,13 @@
 Tugas Besar NLP Kelompok 6, STT Cipasung.
 
 Model terbaik hasil perbandingan notebook Anggota 1 dan 2: TF-IDF (ngram 1,
-max_features 5000) + Logistic Regression (C=1,0, class_weight balanced), dilatih pada seluruh
-937 komentar bersih dengan label VADER. Model dilatih saat aplikasi
-mulai dari kolom cleaned_comment_anggota1 pada dataset bawaan, supaya model
-dan vectorizer selalu berpasangan. train_model.py membuat file
-model_terbaik.pkl + tfidf_vectorizer.pkl yang sama untuk pemakaian lokal.
+max_features 5000) + Logistic Regression (C=1,0, class_weight balanced).
+Anggota 3 men-deploy model terbaik dari Anggota 2: model dilatih pada
+749 data latih penuh (split stratified 80:20, seed 42) dari 937 komentar
+bersih berlabel VADER. Aplikasi melatih ulang pasangan model dan vectorizer
+yang sama saat mulai dari kolom cleaned_comment_anggota1, supaya tidak
+bergantung pada file .pkl. train_model.py membuat model_lr_terbaik.pkl +
+tfidf_vectorizer.pkl yang sama untuk pemakaian lokal.
 
 Jalankan lokal: streamlit run app.py
 """
@@ -20,6 +22,7 @@ import pandas as pd
 import streamlit as st
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 from preprocessing import LABEL_MAP, bersihkan_teks
@@ -194,8 +197,10 @@ def muat_model():
 
     Urutannya sama seperti notebook: buang duplikat cleaned_comment lama
     (952 menjadi 939), lalu buang duplikat cleaned_comment_anggota1 hasil
-    preprocessing Anggota 1, tersisa 937 komentar. TF-IDF dan model dilatih
-    bersama di sini supaya pasangan vectorizer dan model selalu cocok.
+    preprocessing Anggota 1, tersisa 937 komentar. Data dibagi stratified
+    80:20 (seed 42); TF-IDF dan Logistic Regression balanced dilatih pada
+    749 data latih penuh, sama seperti model_lr_terbaik.pkl dari Anggota 2
+    yang di-deploy Anggota 3.
     """
     df = pd.read_csv(os.path.join(BASE, "dataset_sentimen_korupsi_pertamina.csv"))
     df = df.drop_duplicates(subset=["cleaned_comment"], keep="first")
@@ -207,10 +212,13 @@ def muat_model():
     df = df.dropna(subset=["sentiment_vader"])
     df = df[df["cleaned_comment_anggota1"].fillna("").str.strip() != ""]
     df = df.drop_duplicates(subset=["cleaned_comment_anggota1"], keep="first")
+    data_latih, _ = train_test_split(
+        df, test_size=0.2, random_state=42, stratify=df["sentiment_vader"]
+    )
     vec = TfidfVectorizer(ngram_range=(1, 1), max_features=5000, min_df=1)
-    X = vec.fit_transform(df["cleaned_comment_anggota1"].astype(str))
+    X = vec.fit_transform(data_latih["cleaned_comment_anggota1"].astype(str))
     model = LogisticRegression(C=1.0, max_iter=1000, class_weight="balanced").fit(
-        X, df["sentiment_vader"]
+        X, data_latih["sentiment_vader"]
     )
     return model, vec
 
