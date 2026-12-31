@@ -288,18 +288,15 @@ if df_dataset is not None:
     else:
         st.write(
             f"Dataset terbaca: **{len(df_dataset)} baris**, "
-            f"**{len(df_dataset.columns)} kolom**. Pratinjau 10 baris pertama:"
+            f"**{len(df_dataset.columns)} kolom**."
         )
-        kolom_tampil = st.multiselect(
-            "Pilih kolom yang ditampilkan:",
-            options=list(df_dataset.columns),
-            default=list(df_dataset.columns),
-            key=f"kolom_dataset_{kunci_sumber}",
+        jumlah_baris = st.selectbox(
+            "Jumlah baris yang ditampilkan:",
+            options=[10, 20, 50, 100],
+            index=0,
+            key=f"jumlah_baris_dataset_{kunci_sumber}",
         )
-        if kolom_tampil:
-            st.dataframe(df_dataset[kolom_tampil].head(10))
-        else:
-            st.warning("Pilih minimal satu kolom untuk ditampilkan.")
+        st.dataframe(df_dataset.head(jumlah_baris))
         tebakan = tebak_kolom_teks(df_dataset)
         kolom_teks = st.selectbox(
             "Pilih kolom yang berisi komentar:",
@@ -452,17 +449,17 @@ if df_dataset is not None:
                 hasil_tampil = hasil[
                     hasil["prediksi_sentimen"] == filter_sentimen
                 ]
-            st.write(f"Menampilkan {len(hasil_tampil)} dari {len(hasil)} baris hasil:")
-            kolom_hasil_tampil = st.multiselect(
-                "Pilih kolom hasil yang ditampilkan:",
-                options=list(hasil_tampil.columns),
-                default=list(hasil_tampil.columns),
-                key=f"kolom_hasil_{kunci_sumber}_{filter_sentimen}",
+            jumlah_baris_hasil = st.selectbox(
+                "Jumlah baris hasil yang ditampilkan:",
+                options=[10, 20, 50, 100],
+                index=1,
+                key=f"jumlah_baris_hasil_{kunci_sumber}_{filter_sentimen}",
             )
-            if kolom_hasil_tampil:
-                st.dataframe(hasil_tampil[kolom_hasil_tampil])
-            else:
-                st.warning("Pilih minimal satu kolom hasil untuk ditampilkan.")
+            st.write(
+                f"Menampilkan {min(jumlah_baris_hasil, len(hasil_tampil))} "
+                f"dari {len(hasil_tampil)} baris hasil:"
+            )
+            st.dataframe(hasil_tampil.head(jumlah_baris_hasil))
             st.download_button(
                 "Download hasil prediksi (CSV)",
                 data=hasil.to_csv(index=False).encode("utf-8-sig"),
