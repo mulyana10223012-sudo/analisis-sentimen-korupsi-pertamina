@@ -16,7 +16,8 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 | `train_model.py` | Latih model final, menghasilkan `model_terbaik.pkl` + `tfidf_vectorizer.pkl` |
 | `preprocessing.py` | Preprocessing Anggota 1: cleaning, normalisasi slang, stopword removal, stemming Sastrawi |
 | `requirements.txt` | Dependensi Python aplikasi |
-| `Eksperimen_Lengkap_VADER_vs_ML_80_20_Sentimen_Korupsi_Pertamina.ipynb` | Notebook eksperimen utama (terbaru): preprocessing baru, perbandingan 3 model, dan perbaikan kelas Netral dengan class_weight balanced (macro-F1 0,5424) |
+| `Anggota1_Dataset_Preprocessing.ipynb` | Notebook Anggota 1: dataset, EDA, preprocessing, dan penyimpanan `data_bersih.csv` |
+| `Anggota2_Model_Evaluasi_1.ipynb` | Notebook Anggota 2: TF-IDF, perbandingan Naive Bayes, Logistic Regression, dan SVM, evaluasi, error analysis, dan perbaikan kelas Netral dengan class_weight balanced (macro-F1 0,5471) |
 | `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189), termasuk kolom `cleaned_comment_baru` hasil preprocessing baru |
 
 Catatan: aplikasi melatih model dan vectorizer saat mulai dari kolom
