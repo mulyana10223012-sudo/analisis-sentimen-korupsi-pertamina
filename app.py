@@ -244,7 +244,6 @@ st.title("💬 Analisis Sentimen Komentar Kasus Korupsi Pertamina")
 st.write("VADER vs TF-IDF + Logistic Regression — 937 komentar bersih.")
 
 st.subheader("Tahap 1: Import Dataset")
-st.caption("Penanggung jawab: Anggota 1 — Data & Preprocessing (Sinta Nur Fauziah)")
 st.write("Upload CSV berisi komentar, atau pakai dataset contoh.")
 kolom_tombol1, kolom_tombol2 = st.columns(2)
 with kolom_tombol1:
@@ -291,7 +290,16 @@ if df_dataset is not None:
             f"Dataset terbaca: **{len(df_dataset)} baris**, "
             f"**{len(df_dataset.columns)} kolom**. Pratinjau 10 baris pertama:"
         )
-        st.dataframe(df_dataset.head(10))
+        kolom_tampil = st.multiselect(
+            "Pilih kolom yang ditampilkan:",
+            options=list(df_dataset.columns),
+            default=list(df_dataset.columns),
+            key=f"kolom_dataset_{kunci_sumber}",
+        )
+        if kolom_tampil:
+            st.dataframe(df_dataset[kolom_tampil].head(10))
+        else:
+            st.warning("Pilih minimal satu kolom untuk ditampilkan.")
         tebakan = tebak_kolom_teks(df_dataset)
         kolom_teks = st.selectbox(
             "Pilih kolom yang berisi komentar:",
@@ -299,7 +307,6 @@ if df_dataset is not None:
             index=list(df_dataset.columns).index(tebakan),
         )
         st.subheader("Tahap 2: Preprocessing")
-        st.caption("Penanggung jawab: Anggota 1 — Data & Preprocessing (Sinta Nur Fauziah)")
         st.write("Cleaning, normalisasi slang, stopword removal, stemming Sastrawi.")
         teks_kolom = df_dataset[kolom_teks].fillna("").astype(str)
         kolom_bersih = (
@@ -327,7 +334,6 @@ if df_dataset is not None:
             )
         )
         st.subheader("Tahap 3: VADER (Leksikon)")
-        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (Mulyana)")
         kolom_vader = (
             "translated_comment"
             if "translated_comment" in df_dataset.columns
@@ -357,7 +363,6 @@ if df_dataset is not None:
             )
         )
         st.subheader("Tahap 4: Representasi TF-IDF")
-        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (Mulyana)")
         st.write("Fitur TF-IDF dengan bobot terbesar:")
         model, vec = muat_model()
         fitur = fitur_tfidf_teratas(
@@ -366,7 +371,6 @@ if df_dataset is not None:
         if not fitur.empty:
             st.bar_chart(fitur.set_index("fitur"))
         st.subheader("Tahap 5: Prediksi Machine Learning & Perbandingan")
-        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (Mulyana)")
         st.write("Prediksi Logistic Regression, dibandingkan dengan VADER.")
         df_proses = df_dataset
         if len(df_dataset) > MAKS_BARIS_MASSAL:
@@ -449,7 +453,16 @@ if df_dataset is not None:
                     hasil["prediksi_sentimen"] == filter_sentimen
                 ]
             st.write(f"Menampilkan {len(hasil_tampil)} dari {len(hasil)} baris hasil:")
-            st.dataframe(hasil_tampil)
+            kolom_hasil_tampil = st.multiselect(
+                "Pilih kolom hasil yang ditampilkan:",
+                options=list(hasil_tampil.columns),
+                default=list(hasil_tampil.columns),
+                key=f"kolom_hasil_{kunci_sumber}_{filter_sentimen}",
+            )
+            if kolom_hasil_tampil:
+                st.dataframe(hasil_tampil[kolom_hasil_tampil])
+            else:
+                st.warning("Pilih minimal satu kolom hasil untuk ditampilkan.")
             st.download_button(
                 "Download hasil prediksi (CSV)",
                 data=hasil.to_csv(index=False).encode("utf-8-sig"),
