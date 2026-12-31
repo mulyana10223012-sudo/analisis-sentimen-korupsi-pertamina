@@ -18,17 +18,17 @@ sentimen komentar netizen tentang kasus korupsi Pertamina menjadi **Positif**,
 | `requirements.txt` | Dependensi Python aplikasi |
 | `Anggota1_Dataset_Preprocessing.ipynb` | Notebook Anggota 1: dataset, EDA, preprocessing, dan penyimpanan `data_bersih.csv` |
 | `Anggota2_Model_Evaluasi_1.ipynb` | Notebook Anggota 2: TF-IDF, perbandingan Naive Bayes, Logistic Regression, dan SVM, evaluasi, error analysis, dan perbaikan kelas Netral dengan class_weight balanced (macro-F1 0,5471) |
-| `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189), termasuk kolom `cleaned_comment_baru` hasil preprocessing baru |
+| `dataset_sentimen_korupsi_pertamina.csv` | Dataset: 952 komentar (YouTube 546, Instagram 217, Reddit 189), termasuk kolom `cleaned_comment_anggota1` hasil preprocessing Anggota 1 |
 
 Catatan: aplikasi melatih model dan vectorizer saat mulai dari kolom
-`cleaned_comment_baru` pada dataset, jadi pasangan model dan vectorizer
+`cleaned_comment_anggota1` pada dataset, jadi pasangan model dan vectorizer
 selalu cocok dan aplikasi tidak bergantung pada file `.pkl`.
 
 ## Model
 
 - **TF-IDF** (ngram 1, max_features 5000) + **Logistic Regression (C=1,0, class_weight balanced)**
 - Dilatih pada **seluruh 937 komentar bersih**: 952 komentar awal, buang
-  duplikat teks bersih lama menjadi 939, lalu preprocessing baru
+  duplikat teks bersih lama menjadi 939, lalu preprocessing Anggota 1
   (normalisasi slang, stopword removal, stemming Sastrawi) dan buang
   duplikat lagi menjadi 937 (Positif 358, Negative 340, Netral 239),
   dengan label **VADER**.
@@ -61,13 +61,12 @@ selalu cocok dan aplikasi tidak bergantung pada file `.pkl`.
 Angka evaluasi berasal dari eksperimen split 80:20 (stratified, seed 42;
 test n=188), **bukan** dari model final aplikasi ini:
 
-- **Logistic Regression balanced macro-F1: 0,5424** (terbaik), akurasi 0,5532, Netral benar 21 dari 48
-- Sebelum perbaikan balanced: Logistic Regression 0,5030; Naive Bayes 0,5021; SVM 0,4614
+- **Logistic Regression balanced macro-F1: 0,5471** (terbaik), akurasi 0,5585, Netral benar 21 dari 48
+- Sebelum perbaikan balanced: Logistic Regression 0,4974; Naive Bayes 0,4927; SVM 0,4569
 - Training accuracy model final **bukan** hasil evaluasi — model diuji
   pada data latihnya sendiri.
 
-Hasil ini dari preprocessing baru. Hasil preprocessing lama: Logistic
-Regression 0,4873, Naive Bayes 0,4812, SVM 0,4732.
+Hasil ini mengikuti preprocessing Anggota 1 dan pemodelan Anggota 2.
 
 ## Keterbatasan
 
@@ -108,7 +107,7 @@ Buka `http://localhost:8501` di browser.
 
 ## Langkah berikutnya
 
-- [x] Update preprocessing baru + model Logistic Regression
+- [x] Samakan aplikasi dengan notebook Anggota 1 dan 2 + model Logistic Regression balanced
 - [x] Deploy ke Streamlit Cloud: https://zpdsz547fhdukubqxv93tx.streamlit.app/
 - [ ] Keputusan ground truth (label GEMMA vs anotasi manual) — bila berubah,
       latih ulang model dan perbarui angka evaluasi di laporan.

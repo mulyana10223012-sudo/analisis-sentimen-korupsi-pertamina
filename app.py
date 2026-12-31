@@ -2,10 +2,10 @@
 """Aplikasi Streamlit — Analisis Sentimen Komentar Kasus Korupsi Pertamina.
 Tugas Besar NLP Kelompok 6, STT Cipasung.
 
-Model terbaik hasil perbandingan preprocessing baru: TF-IDF (ngram 1,
-max_features 5000) + Logistic Regression (C=1,0), dilatih pada seluruh
+Model terbaik hasil perbandingan notebook Anggota 1 dan 2: TF-IDF (ngram 1,
+max_features 5000) + Logistic Regression (C=1,0, class_weight balanced), dilatih pada seluruh
 937 komentar bersih dengan label VADER. Model dilatih saat aplikasi
-mulai dari kolom cleaned_comment_baru pada dataset bawaan, supaya model
+mulai dari kolom cleaned_comment_anggota1 pada dataset bawaan, supaya model
 dan vectorizer selalu berpasangan. train_model.py membuat file
 model_terbaik.pkl + tfidf_vectorizer.pkl yang sama untuk pemakaian lokal.
 
@@ -193,8 +193,8 @@ def muat_model():
     """Latih model final Logistic Regression dari dataset bawaan.
 
     Urutannya sama seperti notebook: buang duplikat cleaned_comment lama
-    (952 menjadi 939), lalu buang duplikat cleaned_comment_baru hasil
-    preprocessing baru, tersisa 937 komentar. TF-IDF dan model dilatih
+    (952 menjadi 939), lalu buang duplikat cleaned_comment_anggota1 hasil
+    preprocessing Anggota 1, tersisa 937 komentar. TF-IDF dan model dilatih
     bersama di sini supaya pasangan vectorizer dan model selalu cocok.
     """
     df = pd.read_csv(os.path.join(BASE, "dataset_sentimen_korupsi_pertamina.csv"))
@@ -205,10 +205,10 @@ def muat_model():
         df["sentiment_vader"].astype(str).str.strip().str.lower().map(LABEL_MAP)
     )
     df = df.dropna(subset=["sentiment_vader"])
-    df = df[df["cleaned_comment_baru"].fillna("").str.strip() != ""]
-    df = df.drop_duplicates(subset=["cleaned_comment_baru"], keep="first")
+    df = df[df["cleaned_comment_anggota1"].fillna("").str.strip() != ""]
+    df = df.drop_duplicates(subset=["cleaned_comment_anggota1"], keep="first")
     vec = TfidfVectorizer(ngram_range=(1, 1), max_features=5000, min_df=1)
-    X = vec.fit_transform(df["cleaned_comment_baru"].astype(str))
+    X = vec.fit_transform(df["cleaned_comment_anggota1"].astype(str))
     model = LogisticRegression(C=1.0, max_iter=1000, class_weight="balanced").fit(
         X, df["sentiment_vader"]
     )
@@ -295,9 +295,9 @@ if df_dataset is not None:
         st.write("Cleaning, normalisasi slang, stopword removal, stemming Sastrawi.")
         teks_kolom = df_dataset[kolom_teks].fillna("").astype(str)
         kolom_bersih = (
-            "cleaned_comment_baru"
+            "cleaned_comment_anggota1"
             if kolom_teks == "komentar"
-            and "cleaned_comment_baru" in df_dataset.columns
+            and "cleaned_comment_anggota1" in df_dataset.columns
             else None
         )
         if kolom_bersih is not None:
@@ -319,7 +319,7 @@ if df_dataset is not None:
             )
         )
         st.subheader("Tahap 3: VADER (Leksikon)")
-        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
+        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (Mulyana)")
         kolom_vader = (
             "translated_comment"
             if "translated_comment" in df_dataset.columns
@@ -349,7 +349,7 @@ if df_dataset is not None:
             )
         )
         st.subheader("Tahap 4: Representasi TF-IDF")
-        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
+        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (Mulyana)")
         st.write("Fitur TF-IDF dengan bobot terbesar:")
         model, vec = muat_model()
         fitur = fitur_tfidf_teratas(
@@ -358,7 +358,7 @@ if df_dataset is not None:
         if not fitur.empty:
             st.bar_chart(fitur.set_index("fitur"))
         st.subheader("Tahap 5: Prediksi Machine Learning & Perbandingan")
-        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (M. Sabqi Darul Alifi)")
+        st.caption("Penanggung jawab: Anggota 2 — Modeling & Evaluasi (Mulyana)")
         st.write("Prediksi Logistic Regression, dibandingkan dengan VADER.")
         df_proses = df_dataset
         if len(df_dataset) > MAKS_BARIS_MASSAL:
@@ -450,7 +450,7 @@ if df_dataset is not None:
             )
 
 st.subheader("Coba Sendiri: Prediksi Satu Komentar")
-st.caption("Aplikasi & deployment: Anggota 3 — Deployment (Mulyana)")
+st.caption("Aplikasi & deployment: Anggota 3 — Deployment (M. Sabqi Darul Alifi)")
 st.write("Tulis satu komentar, lalu klik Analisis Sentimen.")
 if "teks_input" not in st.session_state:
     st.session_state.teks_input = ""
@@ -514,6 +514,6 @@ for c in CONTOH:
 st.subheader("Hasil Evaluasi")
 st.write(
     "Split 80:20, test 188 komentar. Logistic Regression dengan "
-    "class_weight balanced: macro-F1 **0,5424**, akurasi 0,5532, "
+    "class_weight balanced: macro-F1 **0,5471**, akurasi 0,5585, "
     "Netral benar 21 dari 48. Label acuan: VADER."
 )

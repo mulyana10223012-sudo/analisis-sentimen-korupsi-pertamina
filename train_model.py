@@ -2,13 +2,13 @@
 """Latih model FINAL analisis sentimen Pertamina untuk aplikasi Streamlit.
 
 Model terbaik adalah Logistic Regression dengan class_weight balanced
-(macro-F1 test 0,5424, akurasi 0,5532, Netral benar 21 dari 48).
+(macro-F1 test 0,5471, akurasi 0,5585, Netral benar 21 dari 48).
 Model final dilatih pada SELURUH 937 komentar bersih, bukan split
 train/test, dengan konfigurasi terpilih dari validasi:
 TF-IDF ngram (1,1), max_features 5000 + Logistic Regression C=1,0,
 class_weight="balanced".
 
-Teks bersih diambil dari kolom cleaned_comment_baru, yaitu hasil
+Teks bersih diambil dari kolom cleaned_comment_anggota1, yaitu hasil
 preprocessing Anggota 1 (cleaning, normalisasi slang, stopword removal,
 stemming Sastrawi) yang sama dengan preprocessing.py.
 
@@ -41,13 +41,13 @@ df["sentiment_vader"] = (
     df["sentiment_vader"].astype(str).str.strip().str.lower().map(LABEL_MAP)
 )
 df = df.dropna(subset=["sentiment_vader"])
-df = df[df["cleaned_comment_baru"].fillna("").str.strip() != ""]
-df = df.drop_duplicates(subset=["cleaned_comment_baru"], keep="first")
+df = df[df["cleaned_comment_anggota1"].fillna("").str.strip() != ""]
+df = df.drop_duplicates(subset=["cleaned_comment_anggota1"], keep="first")
 df = df.reset_index(drop=True)
-print(f"Setelah preprocessing baru dan dedup: N = {len(df)}")
+print(f"Setelah preprocessing Anggota 1 dan dedup: N = {len(df)}")
 print("Distribusi label VADER:\n", df["sentiment_vader"].value_counts().to_string())
 
-X = df["cleaned_comment_baru"].astype(str)
+X = df["cleaned_comment_anggota1"].astype(str)
 y = df["sentiment_vader"]
 
 vec = TfidfVectorizer(ngram_range=(1, 1), max_features=5000, min_df=1)
@@ -57,7 +57,7 @@ model.fit(X_vec, y)
 
 acc = accuracy_score(y, model.predict(X_vec))
 print(f"\nTraining accuracy (bukan evaluasi): {acc:.4f}")
-print("Evaluasi 80:20: LR balanced macro-F1 0,5424, akurasi 0,5532.")
+print("Evaluasi 80:20: LR balanced macro-F1 0,5471, akurasi 0,5585.")
 
 joblib.dump(model, os.path.join(BASE, "model_terbaik.pkl"))
 joblib.dump(vec, os.path.join(BASE, "tfidf_vectorizer.pkl"))
